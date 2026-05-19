@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CerviLum AI — Biomechanical Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Syne:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ LAYOUT WRAPPER -->
+<div class="app-wrapper">
+
+  <!-- ══════════════════════════════════════════════ SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-mark">
+        <span class="logo-icon"><i class="bi bi-activity"></i></span>
+        <div class="logo-text">
+          <span class="logo-main">CerviLum</span>
+          <span class="logo-sub">AI <span class="logo-badge">v2.4</span></span>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+        <i class="bi bi-layout-sidebar-reverse"></i>
+      </button>
+    </div>
+
+    <div class="patient-mini-card">
+      <div class="patient-avatar">
+        <i class="bi bi-person-fill"></i>
+        <span class="status-dot online"></span>
+      </div>
+      <div class="patient-mini-info">
+        <span class="patient-mini-name" id="sidebarPatientName">Carlos Rodríguez</span>
+        <span class="patient-mini-diag">Hernia L4-L5</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">NAVEGACIÓN</span>
+      <ul>
+        <li class="nav-item active" data-section="dashboard">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+          <span class="nav-badge">Live</span>
+        </li>
+        <li class="nav-item" data-section="paciente">
+          <i class="bi bi-person-vcard-fill"></i>
+          <span>Paciente</span>
+        </li>
+        <li class="nav-item" data-section="evolucion">
+          <i class="bi bi-graph-up-arrow"></i>
+          <span>Evolución</span>
+        </li>
+        <li class="nav-item" data-section="rehabilitacion">
+          <i class="bi bi-heart-pulse-fill"></i>
+          <span>Rehabilitación</span>
+          <span class="nav-badge new">3</span>
+        </li>
+        <li class="nav-item" data-section="observaciones">
+          <i class="bi bi-clipboard2-pulse-fill"></i>
+          <span>Observaciones</span>
+        </li>
+        <li class="nav-item" data-section="configuracion">
+          <i class="bi bi-sliders2"></i>
+          <span>Configuración</span>
+        </li>
+      </ul>
+
+      <span class="nav-section-label mt-3">HERRAMIENTAS</span>
+      <ul>
+        <li class="nav-item" id="exportBtn" style="cursor:pointer">
+          <i class="bi bi-download"></i>
+          <span>Exportar Datos</span>
+        </li>
+        <li class="nav-item" id="printBtn" style="cursor:pointer">
+          <i class="bi bi-printer-fill"></i>
+          <span>Imprimir</span>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sys-status">
+        <span class="pulse-dot"></span>
+        <span>Sistema activo</span>
+      </div>
+      <span class="sidebar-version">Build 2024.12</span>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════ MAIN PANEL -->
+  <main class="main-panel" id="mainPanel">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="topbar-title">
+          <span class="title-accent">Biomechanical</span> Dashboard
+        </h1>
+        <div class="topbar-breadcrumb">
+          <i class="bi bi-house-fill"></i> / Seguimiento / <span id="currentSection">Dashboard</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="scan-badge">
+          <i class="bi bi-cpu-fill"></i>
+          <span>IA Activa</span>
+          <span class="scan-dot"></span>
+        </div>
+        <div class="topbar-date">
+          <i class="bi bi-calendar3"></i>
+          <span id="currentDate"></span>
+        </div>
+        <button class="btn-icon-top" title="Notificaciones">
+          <i class="bi bi-bell-fill"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="btn-icon-top" title="Perfil">
+          <i class="bi bi-person-circle"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCROLL AREA -->
+    <div class="main-scroll">
+
+      <!-- ─── SECTION: DASHBOARD ─── -->
+      <section class="content-section active" id="sec-dashboard">
+
+        <!-- KPI ROW -->
+        <div class="kpi-row">
+          <div class="kpi-card" data-color="cyan">
+            <div class="kpi-icon"><i class="bi bi-activity"></i></div>
+            <div class="kpi-body">
+              <span class="kpi-label">EVA Actual</span>
+              <span class="kpi-value" id="kpiEVA">4.2</span>
+              <span class="kpi-delta down"><i class="bi bi-arrow-down-short"></i>1.3 vs semana pasada</span>
+            </div>
+          </div>
+          <div class="kpi-card" data-color="green">
+            <div class="kpi-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="kpi-body">
+              <span class="kpi-label">Fuerza Muscular</span>
+              <span class="kpi-value" id="kpiStrength">68%</span>
+              <span class="kpi-delta up"><i class="bi bi-arrow-up-short"></i>+8% esta semana</span>
+            </div>
+          </div>
+          <div class="kpi-card" data-color="blue">
+            <div class="kpi-icon"><i class="bi bi-arrows-angle-expand"></i></div>
+            <div class="kpi-body">
+              <span class="kpi-label">Movilidad</span>
+              <span class="kpi-value" id="kpiMobility">72%</span>
+              <span class="kpi-delta up"><i class="bi bi-arrow-up-short"></i>+5% esta semana</span>
+            </div>
+          </div>
+          <div class="kpi-card" data-color="purple">
+            <div class="kpi-icon"><i class="bi bi-shield-check-fill"></i></div>
+            <div class="kpi-body">
+              <span class="kpi-label">Sesiones</span>
+              <span class="kpi-value" id="kpiSessions">12</span>
+              <span class="kpi-delta neutral">de 20 planificadas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PATIENT INFO + PROGRESS -->
+        <div class="row g-3 mb-3">
+
+          <!-- Patient Card -->
+          <div class="col-xl-4">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-person-badge-fill"></i>
+                <span>Información del Paciente</span>
+                <button class="btn-edit-card" id="editPatientBtn" title="Editar">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+              </div>
+              <div class="card-dark-body" id="patientInfoDisplay">
+                <div class="patient-field">
+                  <span class="pf-label">Nombre</span>
+                  <span class="pf-value" id="disp-name">Carlos Rodríguez</span>
+                </div>
+                <div class="patient-field">
+                  <span class="pf-label">Edad</span>
+                  <span class="pf-value" id="disp-age">38 años</span>
+                </div>
+                <div class="patient-field">
+                  <span class="pf-label">Sexo</span>
+                  <span class="pf-value" id="disp-sex">Masculino</span>
+                </div>
+                <div class="patient-field">
+                  <span class="pf-label">Diagnóstico</span>
+                  <span class="pf-value accent" id="disp-diag">Hernia Discal L4-L5 con Radiculopatía</span>
+                </div>
+                <div class="patient-field">
+                  <span class="pf-label">EVA Inicial</span>
+                  <span class="pf-value" id="disp-eva">7/10</span>
+                </div>
+                <div class="patient-field">
+                  <span class="pf-label">Actividad Física</span>
+                  <span class="pf-value" id="disp-activity">Sedentario — Oficinista</span>
+                </div>
+                <div class="patient-field">
+                  <span class="pf-label">Estado</span>
+                  <span class="status-chip active" id="disp-status">En tratamiento activo</span>
+                </div>
+              </div>
+
+              <!-- Edit form (hidden by default) -->
+              <div class="card-dark-body edit-form hidden" id="patientEditForm">
+                <div class="form-group-dark">
+                  <label>Nombre</label>
+                  <input type="text" id="edit-name" class="input-dark" value="Carlos Rodríguez"/>
+                </div>
+                <div class="form-group-dark">
+                  <label>Edad</label>
+                  <input type="text" id="edit-age" class="input-dark" value="38 años"/>
+                </div>
+                <div class="form-group-dark">
+                  <label>Sexo</label>
+                  <select id="edit-sex" class="input-dark">
+                    <option>Masculino</option>
+                    <option>Femenino</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+                <div class="form-group-dark">
+                  <label>Diagnóstico Funcional</label>
+                  <input type="text" id="edit-diag" class="input-dark" value="Hernia Discal L4-L5 con Radiculopatía"/>
+                </div>
+                <div class="form-group-dark">
+                  <label>EVA Inicial</label>
+                  <input type="text" id="edit-eva" class="input-dark" value="7/10"/>
+                </div>
+                <div class="form-group-dark">
+                  <label>Actividad Física</label>
+                  <input type="text" id="edit-activity" class="input-dark" value="Sedentario — Oficinista"/>
+                </div>
+                <div class="form-group-dark">
+                  <label>Estado Actual</label>
+                  <select id="edit-status" class="input-dark">
+                    <option>En tratamiento activo</option>
+                    <option>En evaluación</option>
+                    <option>Alta médica</option>
+                    <option>Pausado</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button class="btn-save" id="savePatientBtn"><i class="bi bi-check2-circle"></i> Guardar</button>
+                  <button class="btn-cancel" id="cancelPatientBtn"><i class="bi bi-x-circle"></i> Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bars -->
+          <div class="col-xl-4">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-bar-chart-steps"></i>
+                <span>Seguimiento Fisioterapéutico</span>
+              </div>
+              <div class="card-dark-body">
+                <div class="progress-item">
+                  <div class="prog-header">
+                    <span>Progreso Funcional</span>
+                    <span class="prog-val" id="val-funcional">65%</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill cyan" id="bar-funcional" style="width:65%"></div>
+                  </div>
+                  <input type="range" min="0" max="100" value="65" class="prog-slider" data-target="funcional"/>
+                </div>
+                <div class="progress-item">
+                  <div class="prog-header">
+                    <span>Movilidad</span>
+                    <span class="prog-val" id="val-movilidad">72%</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill blue" id="bar-movilidad" style="width:72%"></div>
+                  </div>
+                  <input type="range" min="0" max="100" value="72" class="prog-slider" data-target="movilidad"/>
+                </div>
+                <div class="progress-item">
+                  <div class="prog-header">
+                    <span>Fuerza Muscular</span>
+                    <span class="prog-val" id="val-fuerza">68%</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill green" id="bar-fuerza" style="width:68%"></div>
+                  </div>
+                  <input type="range" min="0" max="100" value="68" class="prog-slider" data-target="fuerza"/>
+                </div>
+                <div class="progress-item">
+                  <div class="prog-header">
+                    <span>Estabilidad</span>
+                    <span class="prog-val" id="val-estabilidad">55%</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill amber" id="bar-estabilidad" style="width:55%"></div>
+                  </div>
+                  <input type="range" min="0" max="100" value="55" class="prog-slider" data-target="estabilidad"/>
+                </div>
+                <div class="progress-item">
+                  <div class="prog-header">
+                    <span>Postura</span>
+                    <span class="prog-val" id="val-postura">60%</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill purple" id="bar-postura" style="width:60%"></div>
+                  </div>
+                  <input type="range" min="0" max="100" value="60" class="prog-slider" data-target="postura"/>
+                </div>
+                <p class="slider-hint"><i class="bi bi-sliders"></i> Arrastra los controles para actualizar</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- EVA Chart -->
+          <div class="col-xl-4">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-graph-down-arrow"></i>
+                <span>Evolución EVA del Dolor</span>
+                <button class="btn-add-data" id="addEvaBtn" title="Agregar dato">
+                  <i class="bi bi-plus-circle-fill"></i>
+                </button>
+              </div>
+              <div class="card-dark-body chart-body">
+                <canvas id="chartEVA"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 2 -->
+        <div class="row g-3 mb-3">
+          <div class="col-xl-4">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <span>Fuerza Muscular por Segmento</span>
+              </div>
+              <div class="card-dark-body chart-body">
+                <canvas id="chartStrength"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-calendar-week-fill"></i>
+                <span>Progreso Semanal Global</span>
+              </div>
+              <div class="card-dark-body chart-body">
+                <canvas id="chartWeekly"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-arrows-angle-expand"></i>
+                <span>Movilidad Cervical / Lumbar</span>
+              </div>
+              <div class="card-dark-body chart-body">
+                <canvas id="chartMobility"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXERCISES + OBSERVATIONS -->
+        <div class="row g-3">
+          <!-- Exercises -->
+          <div class="col-xl-7">
+            <div class="card-dark">
+              <div class="card-dark-header">
+                <i class="bi bi-list-task"></i>
+                <span>Plan de Ejercicios</span>
+                <button class="btn-add-data" id="addExerciseBtn" title="Agregar ejercicio">
+                  <i class="bi bi-plus-circle-fill"></i>
+                </button>
+              </div>
+              <div class="card-dark-body p-0">
+                <table class="table-dark-custom" id="exerciseTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Ejercicio</th>
+                      <th>Series</th>
+                      <th>Reps</th>
+                      <th>Estado</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="exerciseTbody">
+                    <!-- rows injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Observations -->
+          <div class="col-xl-5">
+            <div class="card-dark h-100">
+              <div class="card-dark-header">
+                <i class="bi bi-clipboard2-pulse-fill"></i>
+                <span>Observaciones Clínicas</span>
+                <span class="save-indicator" id="saveIndicator"><i class="bi bi-cloud-check-fill"></i> Guardado</span>
+              </div>
+              <div class="card-dark-body d-flex flex-column" style="gap:10px">
+                <textarea class="obs-textarea" id="obsTextarea" placeholder="Escriba sus observaciones clínicas aquí...">Paciente presenta mejoría progresiva en el control motor lumbar. Se observa reducción del espasmo paravertebral bilateral con respecto a la evaluación inicial. La radiculopatía L5 derecha muestra signos de remisión parcial. Se recomienda continuar con ejercicios de estabilización del core y propiocepción.</textarea>
+                <div class="obs-actions">
+                  <button class="btn-save-obs" id="saveObsBtn">
+                    <i class="bi bi-floppy-fill"></i> Guardar Observaciones
+                  </button>
+                  <button class="btn-clear-obs" id="clearObsBtn">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+                <div class="obs-meta" id="obsMeta">
+                  <i class="bi bi-clock-history"></i> Último guardado: <span id="lastSaved">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section><!-- end #sec-dashboard -->
+
+      <!-- ─── OTHER SECTIONS (shown via nav) ─── -->
+      <section class="content-section" id="sec-paciente">
+        <div class="section-placeholder">
+          <i class="bi bi-person-vcard-fill"></i>
+          <h3>Ficha del Paciente</h3>
+          <p>Historia clínica detallada, anamnesis y evaluación inicial biomecánica.</p>
+          <button class="btn-go-back" onclick="switchSection('dashboard')"><i class="bi bi-arrow-left"></i> Volver al Dashboard</button>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec-evolucion">
+        <div class="section-placeholder">
+          <i class="bi bi-graph-up-arrow"></i>
+          <h3>Evolución Clínica</h3>
+          <p>Gráficas de evolución histórica comparativa y análisis de tendencias.</p>
+          <button class="btn-go-back" onclick="switchSection('dashboard')"><i class="bi bi-arrow-left"></i> Volver al Dashboard</button>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec-rehabilitacion">
+        <div class="section-placeholder">
+          <i class="bi bi-heart-pulse-fill"></i>
+          <h3>Plan de Rehabilitación</h3>
+          <p>Protocolos de rehabilitación, frecuencia de sesiones y objetivos terapéuticos.</p>
+          <button class="btn-go-back" onclick="switchSection('dashboard')"><i class="bi bi-arrow-left"></i> Volver al Dashboard</button>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec-observaciones">
+        <div class="section-placeholder">
+          <i class="bi bi-clipboard2-pulse-fill"></i>
+          <h3>Registro de Observaciones</h3>
+          <p>Historial completo de notas clínicas y observaciones por sesión.</p>
+          <button class="btn-go-back" onclick="switchSection('dashboard')"><i class="bi bi-arrow-left"></i> Volver al Dashboard</button>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec-configuracion">
+        <div class="section-placeholder">
+          <i class="bi bi-sliders2"></i>
+          <h3>Configuración del Sistema</h3>
+          <p>Parámetros clínicos, preferencias de visualización e integración IA.</p>
+          <button class="btn-go-back" onclick="switchSection('dashboard')"><i class="bi bi-arrow-left"></i> Volver al Dashboard</button>
+        </div>
+      </section>
+
+    </div><!-- end main-scroll -->
+  </main><!-- end main-panel -->
+
+  <!-- ══════════════════════════════════════════════ AI PANEL -->
+  <aside class="ai-panel" id="aiPanel">
+    <div class="ai-panel-header">
+      <div class="ai-title">
+        <span class="ai-orb"></span>
+        <span>CerviLum <strong>AI Assistant</strong></span>
+      </div>
+      <div class="ai-header-actions">
+        <span class="ai-status-badge"><i class="bi bi-circle-fill"></i> Online</span>
+        <button class="btn-icon-top" id="toggleAiPanel" title="Minimizar">
+          <i class="bi bi-arrows-angle-contract"></i>
+        </button>
+      </div>
+    </div>
+    <div class="ai-panel-body">
+      <iframe
+        src="https://widget.endless.zaia.app/widget/channel/3b0c4e90-40c8-4a40-8438-b4be810bdb7b?locale=en"
+        title="CerviLum AI Biomechanical Assistant"
+        allow="microphone; camera"
+        frameborder="0"
+        class="ai-iframe">
+      </iframe>
+    </div>
+  </aside>
+
+</div><!-- end app-wrapper -->
+
+<!-- ══════════════════════════ ADD EXERCISE MODAL -->
+<div class="modal-overlay hidden" id="exerciseModal">
+  <div class="modal-dark">
+    <div class="modal-dark-header">
+      <i class="bi bi-plus-circle-fill"></i>
+      <span>Agregar Ejercicio</span>
+      <button class="modal-close" id="closeExerciseModal"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-dark-body">
+      <div class="form-group-dark">
+        <label>Nombre del Ejercicio</label>
+        <input type="text" id="newExName" class="input-dark" placeholder="Ej: Puente glúteo isométrico"/>
+      </div>
+      <div class="row g-2">
+        <div class="col-6">
+          <div class="form-group-dark">
+            <label>Series</label>
+            <input type="number" id="newExSeries" class="input-dark" value="3" min="1" max="10"/>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-group-dark">
+            <label>Repeticiones</label>
+            <input type="number" id="newExReps" class="input-dark" value="12" min="1" max="50"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-group-dark">
+        <label>Estado</label>
+        <select id="newExStatus" class="input-dark">
+          <option value="pendiente">Pendiente</option>
+          <option value="activo">Activo</option>
+          <option value="completado">Completado</option>
+          <option value="pausado">Pausado</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn-save" id="saveExerciseBtn"><i class="bi bi-check2-circle"></i> Agregar</button>
+        <button class="btn-cancel" id="cancelExerciseBtn"><i class="bi bi-x-circle"></i> Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ ADD EVA MODAL -->
+<div class="modal-overlay hidden" id="evaModal">
+  <div class="modal-dark" style="max-width:360px">
+    <div class="modal-dark-header">
+      <i class="bi bi-plus-circle-fill"></i>
+      <span>Registrar EVA</span>
+      <button class="modal-close" id="closeEvaModal"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-dark-body">
+      <div class="form-group-dark">
+        <label>Semana / Etiqueta</label>
+        <input type="text" id="newEvaLabel" class="input-dark" placeholder="Ej: S9"/>
+      </div>
+      <div class="form-group-dark">
+        <label>Valor EVA (0–10)</label>
+        <input type="number" id="newEvaValue" class="input-dark" value="4" min="0" max="10" step="0.1"/>
+      </div>
+      <div class="form-actions">
+        <button class="btn-save" id="saveEvaBtn"><i class="bi bi-check2-circle"></i> Registrar</button>
+        <button class="btn-cancel" id="cancelEvaBtn"><i class="bi bi-x-circle"></i> Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
